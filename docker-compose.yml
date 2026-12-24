@@ -1,0 +1,12 @@
+services:
+  recruitment:
+    build: .
+    env_file:
+      - .env
+    environment:
+      RECRUIT_DATABASE_PATH: /app/data/recruitment.sqlite3
+    ports:
+      - "127.0.0.1:5188:5188"
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped

@@ -1,0 +1,17 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+*.log
+
+data/*.sqlite3
+data/*.sqlite3-shm
+data/*.sqlite3-wal
+
+.playwright-cli/
+output/
+data/evaluation/results/*
+!data/evaluation/results/suite-v3-blind-orchestration-model-embedding-cases.jsonl
+!data/evaluation/results/suite-v3-supervisor-quality-summary.json
+!data/evaluation/results/suite-v3-adjudicated-supervisor-summary.json
+!data/evaluation/results/suite-v3-strategy-comparison.json

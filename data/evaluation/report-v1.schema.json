@@ -1,0 +1,526 @@
+{
+  "$defs": {
+    "Citation": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "line",
+        "text"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "ClosureReceipt": {
+      "properties": {
+        "receipt_id": {
+          "title": "Receipt Id",
+          "type": "string"
+        },
+        "report_version": {
+          "title": "Report Version",
+          "type": "string"
+        },
+        "confirmed_at": {
+          "title": "Confirmed At",
+          "type": "string"
+        },
+        "confirmed_by": {
+          "title": "Confirmed By",
+          "type": "string"
+        },
+        "snapshot_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Snapshot Ids",
+          "type": "array"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "receipt_id",
+        "report_version",
+        "confirmed_at",
+        "confirmed_by",
+        "snapshot_ids",
+        "summary"
+      ],
+      "title": "ClosureReceipt",
+      "type": "object"
+    },
+    "ClosureSummary": {
+      "properties": {
+        "status": {
+          "default": "草稿",
+          "enum": [
+            "草稿",
+            "待人工确认",
+            "已确认"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "title": "Text",
+          "type": "string"
+        },
+        "requirement_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Requirement Ids",
+          "type": "array"
+        },
+        "citation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citation Ids",
+          "type": "array"
+        }
+      },
+      "title": "ClosureSummary",
+      "type": "object"
+    },
+    "Doubt": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "citation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citation Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "requirement_id",
+        "reason"
+      ],
+      "title": "Doubt",
+      "type": "object"
+    },
+    "EvidenceResult": {
+      "properties": {
+        "requirement": {
+          "$ref": "#/$defs/Requirement"
+        },
+        "status": {
+          "enum": [
+            "有证据",
+            "证据不足",
+            "待确认"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement",
+        "status",
+        "citations",
+        "reason"
+      ],
+      "title": "EvidenceResult",
+      "type": "object"
+    },
+    "HardCheck": {
+      "properties": {
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "满足",
+            "不满足",
+            "待确认"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "citation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citation Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "status",
+        "reason"
+      ],
+      "title": "HardCheck",
+      "type": "object"
+    },
+    "InterviewQuestion": {
+      "properties": {
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "doubt_id": {
+          "title": "Doubt Id",
+          "type": "string"
+        },
+        "question": {
+          "maxLength": 350,
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "focus": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Focus",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "doubt_id",
+        "question",
+        "focus"
+      ],
+      "title": "InterviewQuestion",
+      "type": "object"
+    },
+    "MatchScore": {
+      "properties": {
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "band": {
+          "enum": [
+            "强匹配",
+            "部分匹配",
+            "证据不足",
+            "待评估"
+          ],
+          "title": "Band",
+          "type": "string"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "citation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citation Ids",
+          "type": "array"
+        },
+        "ruleset_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ruleset Version"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "band",
+        "reason"
+      ],
+      "title": "MatchScore",
+      "type": "object"
+    },
+    "ProfileFact": {
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "citation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citation Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "field",
+        "value"
+      ],
+      "title": "ProfileFact",
+      "type": "object"
+    },
+    "Requirement": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
+    "TraceStep": {
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "string"
+        },
+        "elapsed_ms": {
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "elapsed_ms",
+        "detail"
+      ],
+      "title": "TraceStep",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "mode": {
+      "enum": [
+        "demo",
+        "model"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceResult"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/InterviewQuestion"
+      },
+      "title": "Questions",
+      "type": "array"
+    },
+    "trace": {
+      "items": {
+        "$ref": "#/$defs/TraceStep"
+      },
+      "title": "Trace",
+      "type": "array"
+    },
+    "strategy": {
+      "default": "multi_agent",
+      "enum": [
+        "multi_agent",
+        "single_agent",
+        "fixed_multi_agent"
+      ],
+      "title": "Strategy",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "report_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Report Id"
+    },
+    "candidate_profile": {
+      "items": {
+        "$ref": "#/$defs/ProfileFact"
+      },
+      "title": "Candidate Profile",
+      "type": "array"
+    },
+    "hard_checks": {
+      "items": {
+        "$ref": "#/$defs/HardCheck"
+      },
+      "title": "Hard Checks",
+      "type": "array"
+    },
+    "match_scores": {
+      "items": {
+        "$ref": "#/$defs/MatchScore"
+      },
+      "title": "Match Scores",
+      "type": "array"
+    },
+    "overall_match_score": {
+      "anyOf": [
+        {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Overall Match Score"
+    },
+    "score_coverage": {
+      "default": 0,
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Score Coverage",
+      "type": "number"
+    },
+    "doubts": {
+      "items": {
+        "$ref": "#/$defs/Doubt"
+      },
+      "title": "Doubts",
+      "type": "array"
+    },
+    "closure_summary": {
+      "$ref": "#/$defs/ClosureSummary"
+    },
+    "closure_receipt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ClosureReceipt"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "review_status": {
+      "default": "待复核",
+      "enum": [
+        "待复核",
+        "已确认"
+      ],
+      "title": "Review Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "mode",
+    "evidence",
+    "questions",
+    "trace"
+  ],
+  "title": "Report",
+  "type": "object"
+}

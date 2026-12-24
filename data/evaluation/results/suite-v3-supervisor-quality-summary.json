@@ -1,0 +1,34 @@
+{
+  "dataset": "suite-v3.jsonl",
+  "mode": "model",
+  "model": "deepseek-v4.1-flash",
+  "orchestration": "multi_agent",
+  "retrieval": "embedding",
+  "cases": 12,
+  "completed_cases": 12,
+  "status_accuracy": 0.9167,
+  "required_source_recall": 1,
+  "citation_set_accuracy": 1,
+  "citation_traceability": 1,
+  "hard_condition_coverage": 1,
+  "hard_condition_accuracy": 0.8333,
+  "question_link_validity": 1,
+  "open_questions": 5,
+  "token_total": 46692,
+  "reported_model_calls": 88,
+  "latency_ms_p50": 44143.44,
+  "latency_ms_p95": 46393.74,
+  "label_review": [
+    {
+      "case_id": "blind-v3-hard-degree-missing",
+      "original_expected_hard_condition_status": "待确认",
+      "review_note": "The resume explicitly states a bachelors degree while the JD requires a masters degree. Reviewers may classify this as not satisfied if the resume is treated as complete."
+    },
+    {
+      "case_id": "blind-v3-hard-license-unclear",
+      "original_expected_status": "待确认",
+      "review_note": "The resume states course completion and a graduation certificate but no professional credential number or validity period. Evidence status may reasonably be classified as insufficient while the hard-condition status remains pending."
+    }
+  ],
+  "caveat": "These two label boundaries need adjudication. Raw metrics are preserved as originally labeled. This 12-case synthetic sample is too small for a general quality claim."
+}

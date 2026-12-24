@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>职引招聘助手</title>
+  <link rel="stylesheet" href="/style.css?v=6">
+  <script type="module" src="/workspace.js?v=15"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame masthead">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">职</span> 职引招聘助手</a>
+      <span id="service-status" class="connection" role="status">正在连接服务</span>
+    </div>
+  </header>
+
+  <main class="frame">
+    <header class="page-heading">
+      <div>
+        <h1>招聘核验工作台</h1>
+        <p>从简历原文核对岗位要求，为面试整理可追溯的追问。</p>
+      </div>
+      <div class="heading-actions">
+        <button type="button" id="add-job" class="button outline">新增岗位</button>
+        <button type="button" id="batch-import" class="button outline">批量导入简历</button>
+        <input type="file" id="resume-batch-input" accept=".pdf,.docx,.txt" multiple hidden>
+        <button type="button" id="add-candidate" class="button outline"><span aria-hidden="true">＋</span> 新增候选人</button>
+    </header>
+
+    <section class="toolbar" aria-label="本次核验设置">
+      <div class="tool-field">
+        <label for="job-select">核验岗位</label>
+        <select id="job-select" aria-label="核验岗位"></select>
+      </div>
+      <button type="button" id="edit-jd" class="button text-button">编辑 JD</button>
+      <div class="toolbar-tail">
+        <div class="tool-field mode-field">
+          <label for="mode">运行方式</label>
+          <select id="mode">
+            <option value="demo">本地规则演示</option>
+            <option value="model" disabled>真实模型</option>
+          </select>
+        </div>
+        <div class="tool-field mode-field">
+          <label for="strategy">编排</label>
+          <select id="strategy">
+            <option value="multi_agent">Supervisor</option>
+            <option value="fixed_multi_agent">固定多 Agent</option>
+            <option value="single_agent">单 Agent 基线</option>
+          </select>
+        </div>
+        <div class="tool-field mode-field">
+          <label for="retrieval">检索</label>
+          <select id="retrieval">
+            <option value="embedding">Embedding</option>
+            <option value="bm25">BM25</option>
+            <option value="keyword">关键词</option>
+            <option value="rrf">RRF</option>
+          </select>
+        </div>
+        <button type="button" id="run-review" class="button primary"><span aria-hidden="true">▷</span> 开始核验</button>
+      </div>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <nav class="view-tabs" aria-label="工作台视图">
+      <button type="button" id="show-board" aria-pressed="true">岗位看板</button>
+      <button type="button" id="show-detail" aria-pressed="false">候选人详情</button>
+    </nav>
+
+    <section id="board-view" class="board-view" aria-label="岗位批次看板">
+      <div class="board-toolbar">
+        <div><h2 id="board-job-title"></h2><p id="board-job-meta" class="hint"></p></div>
+        <button type="button" id="run-batch" class="button primary">核验选中候选人</button>
+      </div>
+      <div class="board-metrics">
+        <article><span>候选人</span><strong id="metric-candidates">0</strong></article>
+        <article><span>已完成</span><strong id="metric-complete">0</strong></article>
+        <article><span>待处理</span><strong id="metric-pending">0</strong></article>
+        <article><span>平均匹配分</span><strong id="metric-score">—</strong></article>
+      </div>
+      <div class="board-columns">
+        <section class="board-section">
+          <header><h2>候选人进度</h2><span id="board-candidate-count" class="count"></span></header>
+          <div id="candidate-picks" class="candidate-picks"></div>
+          <div id="board-runs"></div>
+        </section>
+        <aside class="board-section todo-section">
+          <header><h2>人工待办</h2><span id="todo-count" class="count"></span></header>
+          <div id="todo-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="workspace" id="workspace-detail" hidden>
+      <aside class="pane roster" aria-labelledby="roster-title">
+        <header class="pane-head">
+          <div class="heading-line"><h2 id="roster-title">候选人</h2><span id="candidate-count" class="count"></span></div>
+          <p>按当前岗位查看核验进度</p>
+        </header>
+        <div id="candidate-list" class="candidate-list"></div>
+        <div class="roster-footer">
+          <button type="button" class="button outline" id="edit-resume">查看 / 编辑简历</button>
+          <p>合成样例可直接核验</p>
+        </div>
+      </aside>
+
+      <section class="pane evidence" aria-labelledby="evidence-title" id="evidence-panel">
+        <header class="pane-head">
+          <div class="heading-line"><h2 id="evidence-title">岗位要求与证据</h2><span class="count" id="requirement-count"></span></div>
+          <p id="evidence-meta"></p>
+        </header>
+        <section id="run-progress" class="run-progress" role="status" aria-live="polite" hidden></section>
+        <section id="report-context" class="report-context" hidden></section>
+        <div id="filter-bar" class="filter-bar" role="group" aria-label="按证据状态筛选" hidden>
+          <button type="button" class="filter" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" class="filter" data-filter="有证据" aria-pressed="false">有证据</button>
+          <button type="button" class="filter" data-filter="证据不足" aria-pressed="false">证据不足</button>
+          <button type="button" class="filter" data-filter="待确认" aria-pressed="false">待确认</button>
+        </div>
+        <div id="evidence-list" aria-live="polite"></div>
+        <section id="closure-summary" class="closure-summary" aria-label="结单摘要" hidden></section>
+        <div id="trace-panel"></div>
+      </section>
+
+      <aside class="pane outline-pane" aria-labelledby="outline-title">
+        <header class="pane-head">
+          <div class="heading-line"><h2 id="outline-title">面试提纲</h2><span id="question-count" class="count"></span></div>
+          <p id="outline-meta">根据待核验项生成追问</p>
+        </header>
+        <div id="question-list"></div>
+        <div id="outline-actions" class="outline-actions" hidden>
+          <button type="button" id="confirm-outline" class="button primary">确认并导出</button>
+          <button type="button" id="export-receipt" class="button outline" hidden>导出结单凭据</button>
+          <button type="button" id="export-report" class="button text-button">导出 JSON</button>
+        </div>
+      </aside>
+    </div>
+    <footer class="footnote">核验结果和面试提纲由面试官复核。</footer>
+  </main>
+
+  <dialog id="job-dialog" class="modal">
+    <form id="job-form">
+      <header class="modal-head"><h2 id="job-dialog-title">编辑岗位要求</h2><button type="button" class="button close" data-close="job-dialog" aria-label="关闭">×</button></header>
+      <div class="modal-body">
+        <label for="job-name">岗位名称</label>
+        <input id="job-name" type="text" maxlength="120" required>
+        <label for="job-input">岗位要求</label>
+        <textarea id="job-input" required maxlength="10000" rows="9" placeholder="每条岗位要求单独一行"></textarea>
+        <p class="hint">更新后重新核验即可生成对应报告。</p>
+      </div>
+      <footer class="modal-actions"><button type="button" class="button outline" data-close="job-dialog">取消</button><button type="submit" class="button primary">保存 JD</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="resume-dialog" class="modal">
+    <form id="resume-form">
+      <header class="modal-head"><h2 id="resume-dialog-title">简历材料</h2><button type="button" class="button close" data-close="resume-dialog" aria-label="关闭">×</button></header>
+      <div class="modal-body">
+        <label for="candidate-name">候选人名称</label>
+        <input id="candidate-name" type="text" maxlength="80" required>
+        <div class="label-row">
+          <label for="resume-input">简历原文</label>
+          <label class="button outline upload" for="resume-file">导入文件<input id="resume-file" type="file" accept=".pdf,.docx,.txt"></label>
+        </div>
+        <textarea id="resume-input" rows="9" required maxlength="24000" placeholder="粘贴原文，或导入 PDF、DOCX、TXT"></textarea>
+        <p class="hint">保存后，材料和报告会保留在当前浏览器。</p>
+        <p id="upload-status" class="hint" role="status">最大 5 MB，扫描 PDF 需先提取文字。</p>
+      </div>
+      <footer class="modal-actions"><button type="button" class="button outline" data-close="resume-dialog">取消</button><button type="submit" id="save-resume" class="button primary">保存简历</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="source-dialog" class="source-drawer">
+    <header class="modal-head">
+      <div><h2>简历原文</h2><p id="source-meta" class="hint"></p></div>
+      <button type="button" class="button close" data-close="source-dialog" aria-label="关闭">×</button>
+    </header>
+    <div id="source-lines" class="source-lines"></div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="modal compact">
+    <form id="confirm-form">
+      <header class="modal-head"><h2>确认核验结单</h2><button type="button" class="button close" data-close="confirm-dialog" aria-label="关闭">×</button></header>
+      <div class="modal-body">
+        <p id="confirm-context"></p>
+        <label for="reviewer-name">HR 确认人</label>
+        <input id="reviewer-name" type="text" maxlength="80" autocomplete="off" required>
+        <p class="hint">凭据会记录当前核验摘要、提纲修订和材料版本，并保存在 SQLite。</p>
+      </div>
+      <footer class="modal-actions"><button type="button" class="button outline" data-close="confirm-dialog">取消</button><button type="submit" class="button primary">确认并导出提纲</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="model-dialog" class="modal compact">
+    <form method="dialog">
+      <header class="modal-head"><h2>使用真实模型</h2><button type="button" class="button close" data-close="model-dialog" aria-label="关闭">×</button></header>
+      <div class="modal-body">本次岗位要求与简历片段会发送至已配置的模型服务。请确认材料可用于本次核验。</div>
+      <footer class="modal-actions"><button class="button outline" value="cancel">取消</button><button class="button primary" value="run">确认并核验</button></footer>
+    </form>
+  </dialog>
+
+  <dialog id="resume-run-dialog" class="modal compact">
+    <form id="resume-run-form">
+      <header class="modal-head"><h2>补充信息并恢复核验</h2><button type="button" class="button close" data-close="resume-run-dialog" aria-label="关闭">×</button></header>
+      <div class="modal-body">
+        <label for="resume-run-context">HR 复核信息</label>
+        <textarea id="resume-run-context" rows="5" maxlength="2000" required placeholder="说明需核对的岗位要求、简历原文或处理方向。结论仍会校验引用来源。"></textarea>
+      </div>
+      <footer class="modal-actions"><button type="button" class="button outline" data-close="resume-run-dialog">取消</button><button type="submit" class="button primary">恢复运行</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>
+
+
+

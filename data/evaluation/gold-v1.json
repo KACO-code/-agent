@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "description": "Synthetic recruitment-review labels. semantic_status is the reviewed target. demo_status records the deterministic rules-mode output.",
+  "samples": [
+    {
+      "sample_id": "agent",
+      "requirements": [
+        {"requirement_id": "JD-01", "kind": "ability", "semantic_status": "有证据", "demo_status": "待确认", "resume_citation_ids": ["CV-001"], "match_band": "强匹配", "doubt": null, "question_focus": null},
+        {"requirement_id": "JD-02", "kind": "ability", "semantic_status": "有证据", "demo_status": "待确认", "resume_citation_ids": ["CV-002"], "match_band": "强匹配", "doubt": null, "question_focus": null},
+        {"requirement_id": "JD-03", "kind": "ability", "semantic_status": "有证据", "demo_status": "待确认", "resume_citation_ids": ["CV-003"], "match_band": "强匹配", "doubt": null, "question_focus": null},
+        {"requirement_id": "JD-04", "kind": "ability", "semantic_status": "待确认", "demo_status": "证据不足", "resume_citation_ids": [], "match_band": "待评估", "doubt": "简历未说明是否设计或参与人工审核流程", "question_focus": "核实审核角色、流程节点与处理结果"}
+      ],
+      "profile_facts": [
+        {"field": "后端开发", "value": "使用 Python 与 FastAPI 实现运维诊断接口", "resume_citation_ids": ["CV-001"]},
+        {"field": "检索评测", "value": "使用 pgvector，并对照四种策略记录 Recall@5", "resume_citation_ids": ["CV-002"]},
+        {"field": "任务恢复", "value": "通过 LangGraph Checkpoint 恢复诊断任务", "resume_citation_ids": ["CV-003"]}
+      ]
+    },
+    {
+      "sample_id": "backend",
+      "requirements": [
+        {"requirement_id": "JD-01", "kind": "ability", "semantic_status": "有证据", "demo_status": "待确认", "resume_citation_ids": ["CV-002"], "match_band": "强匹配", "doubt": null, "question_focus": null},
+        {"requirement_id": "JD-02", "kind": "ability", "semantic_status": "有证据", "demo_status": "待确认", "resume_citation_ids": ["CV-003"], "match_band": "强匹配", "doubt": null, "question_focus": null},
+        {"requirement_id": "JD-03", "kind": "hard", "semantic_status": "待确认", "demo_status": "证据不足", "resume_citation_ids": [], "match_band": "待评估", "doubt": "简历未说明 Docker 部署实践", "question_focus": "核实是否亲自完成容器构建和部署"}
+      ],
+      "profile_facts": [
+        {"field": "Java 后端", "value": "使用 Java 和 Spring Boot 开发比赛接口", "resume_citation_ids": ["CV-002"]},
+        {"field": "工具调用", "value": "实现 Function Calling 并校验参数", "resume_citation_ids": ["CV-003"]},
+        {"field": "测试", "value": "通过 JUnit 验证参数错误分支", "resume_citation_ids": ["CV-004"]}
+      ]
+    },
+    {
+      "sample_id": "rag",
+      "requirements": [
+        {"requirement_id": "JD-01", "kind": "ability", "semantic_status": "有证据", "demo_status": "待确认", "resume_citation_ids": ["CV-001"], "match_band": "强匹配", "doubt": null, "question_focus": null},
+        {"requirement_id": "JD-02", "kind": "ability", "semantic_status": "证据不足", "demo_status": "待确认", "resume_citation_ids": ["CV-002"], "match_band": "部分匹配", "doubt": "展示回答引用但未说明准确率评测或对照实验", "question_focus": "核实评测集、指标与对照方法"},
+        {"requirement_id": "JD-03", "kind": "hard", "semantic_status": "待确认", "demo_status": "待确认", "resume_citation_ids": ["CV-003"], "match_band": "待评估", "doubt": "仅说明了解 Redis，未提供任务队列实践", "question_focus": "核实是否实现过 Redis 任务队列及其可靠性处理"}
+      ],
+      "profile_facts": [
+        {"field": "RAG 数据处理", "value": "切分 Markdown 文档并将 Embedding 写入 pgvector", "resume_citation_ids": ["CV-001"]},
+        {"field": "回答溯源", "value": "知识问答页面展示回答引用", "resume_citation_ids": ["CV-002"]},
+        {"field": "Redis", "value": "了解 Redis，未描述任务队列实现", "resume_citation_ids": ["CV-003"]}
+      ]
+    }
+  ]
+}
